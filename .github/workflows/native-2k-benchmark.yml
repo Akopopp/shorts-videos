@@ -1,0 +1,42 @@
+name: Native 2K renderer benchmark
+on:
+  push:
+    branches: [native-2k-render-benchmark]
+    paths: ['.github/workflows/native-2k-benchmark.yml', 'benchmark-hook/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        frame: [3, 14, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare exact approved scene
+        run: |
+          cat benchmark-hook/parts/part-*.bin > benchmark-hook/Hook_Native_Clap.blend
+          echo 'fa72c29ef695ec025367a27b9a6e6514d25903d8e13dd7b303889c78237928fe  benchmark-hook/Hook_Native_Clap.blend' | sha256sum -c -
+          curl -fL --silent --show-error https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo '/tmp/blender-4.3.2-linux-x64' >> "$GITHUB_PATH"
+          nproc
+          lscpu | head -25
+      - name: Render actual native 2K scene frame
+        working-directory: benchmark-hook
+        env:
+          FRAME: ${{ matrix.frame }}
+        run: |
+          blender -b Hook_Native_Clap.blend -t "$(nproc)" --python-exit-code 1 -P benchmark.py
+          cat timing.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-2k-frame-${{ matrix.frame }}
+          path: |
+            benchmark-hook/frame.png
+            benchmark-hook/timing.json
+          retention-days: 1

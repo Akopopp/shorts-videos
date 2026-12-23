@@ -1,0 +1,1 @@
+A bounded, three-frame regression benchmark for the editable car-crash hook animation. Measures native 1440x2560 Cycles CPU rendering with the approved settings and checks the scene checksum. No narrator or full production content is included.
