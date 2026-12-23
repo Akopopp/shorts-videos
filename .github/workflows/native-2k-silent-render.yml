@@ -1,0 +1,229 @@
+name: Native 2K silent animation render
+on:
+  push:
+    branches: [native-2k-silent-render]
+    paths: ['.github/workflows/native-2k-silent-render.yml', 'native2k-release/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer and verify approved silent source
+        run: |
+          set -eu
+          cat native2k-release/parts/part-*.bin > source.zip
+          echo 'e1a03d2583c4d641e19ad5063b957dbc91642072a74e3eedfe74843805fbad5c  source.zip' | sha256sum -c -
+          unzip -q source.zip
+          rm source.zip
+          curl -fL --silent --show-error https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          rm /tmp/blender.tar.xz
+          echo '/tmp/blender-4.3.2-linux-x64' >> "$GITHUB_PATH"
+          python -m pip install --quiet numpy pillow
+          command -v ffmpeg
+          command -v ffprobe
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+          p=Path('revision_new/master2k_shard.py')
+          s=p.read_text()
+          q='  if ordinal%count!=index:continue'
+          assert s.count(q)==1
+          s=s.replace(q,q+"\n  if ordinal//count!=int(os.environ['WAVE']):continue")
+          ast.parse(s)
+          p.write_text(s)
+          PY
+      - name: Render and seal chunk wave 1
+        working-directory: revision_new
+        env:
+          WAVE: "0"
+        run: |
+          set -eu
+          mkdir -p checkpoint-0
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-0/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-0-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-0/*.mp4
+            revision_new/checkpoint-0/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 2
+        working-directory: revision_new
+        env:
+          WAVE: "1"
+        run: |
+          set -eu
+          mkdir -p checkpoint-1
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-1/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-1-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-1/*.mp4
+            revision_new/checkpoint-1/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 3
+        working-directory: revision_new
+        env:
+          WAVE: "2"
+        run: |
+          set -eu
+          mkdir -p checkpoint-2
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-2/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-2-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-2/*.mp4
+            revision_new/checkpoint-2/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 4
+        working-directory: revision_new
+        env:
+          WAVE: "3"
+        run: |
+          set -eu
+          mkdir -p checkpoint-3
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-3/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-3-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-3/*.mp4
+            revision_new/checkpoint-3/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 5
+        working-directory: revision_new
+        env:
+          WAVE: "4"
+        run: |
+          set -eu
+          mkdir -p checkpoint-4
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-4/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-4-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-4/*.mp4
+            revision_new/checkpoint-4/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 6
+        working-directory: revision_new
+        env:
+          WAVE: "5"
+        run: |
+          set -eu
+          mkdir -p checkpoint-5
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-5/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-5-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-5/*.mp4
+            revision_new/checkpoint-5/*.json
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Render and seal chunk wave 7
+        working-directory: revision_new
+        env:
+          WAVE: "6"
+        run: |
+          set -eu
+          mkdir -p checkpoint-6
+          rc=0
+          python -u master2k_shard.py || rc=$?
+          for f in chunks/*.mp4; do
+            [ -f "$f" ] || continue
+            j="${f%.mp4}.json"
+            [ -s "$j" ] || continue
+            mv "$f" "$j" checkpoint-6/
+          done
+          exit "$rc"
+      - name: Save verified chunk wave 7
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native2k-s${{ matrix.shard }}-wave-6-attempt-${{ github.run_attempt }}
+          path: |
+            revision_new/checkpoint-6/*.mp4
+            revision_new/checkpoint-6/*.json
+          if-no-files-found: ignore
+          retention-days: 1
