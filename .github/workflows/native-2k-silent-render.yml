@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install renderer and verify approved silent source
         run: |
-          set -eu
+          set -euxo pipefail
           cat native2k-release/parts/part-*.bin > source.zip
           echo 'e1a03d2583c4d641e19ad5063b957dbc91642072a74e3eedfe74843805fbad5c  source.zip' | sha256sum -c -
           unzip -q source.zip
@@ -32,8 +32,12 @@ jobs:
           rm /tmp/blender.tar.xz
           echo '/tmp/blender-4.3.2-linux-x64' >> "$GITHUB_PATH"
           python -m pip install --quiet numpy pillow
-          command -v ffmpeg
-          command -v ffprobe
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
           python - <<'PY'
           from pathlib import Path
           import ast
