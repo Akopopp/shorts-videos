@@ -1,0 +1,1 @@
+Recovery for the first 341 native 2K frames of the code-based animation release, because the existing cloud checkpoints are not currently accessible without interactive account verification. Reconstructs from exact approved original Blender scenes; no narration or audio.
