@@ -1,0 +1,15 @@
+{
+  "name": "garage-character-engine",
+  "version": "13.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node smoke.cjs && node test.cjs",
+    "render": "node sequence.cjs cells && node project.cjs cells frames clean.png",
+    "review": "node views.cjs art",
+    "proof": "node proof.cjs new",
+    "encode": "ffmpeg -y -framerate 30 -i frames/%d.png -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart Garage_Test.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

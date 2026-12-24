@@ -1,0 +1,70 @@
+name: Winter Pipes native 2K visual build
+on:
+  push:
+    branches: [winter-pipes-native-2k-20261224]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-render:
+    name: Native 2K shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install engine dependencies
+        run: |
+          cd winter-pipes/engine
+          npm install --ignore-scripts --no-audit --no-fund
+      - name: Install renderer
+        run: |
+          cd winter-pipes/render
+          npm install --ignore-scripts --no-audit --no-fund @sparticuz/chromium
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg; fi
+      - name: Generate exact poses for range
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          START=$(( SHARD * 122 ))
+          END=$(( START + 121 ))
+          if [ "$END" -gt 1461 ]; then END=1461; fi
+          echo "START=$START" >> "$GITHUB_ENV"
+          echo "END=$END" >> "$GITHUB_ENV"
+          cd winter-pipes/engine
+          mkdir -p ../render/public/ak_winter3
+          node winter-generate.cjs ../render/public/ak_winter3 range "$START" "$END"
+          cp ../render/public/ak_winter3/manifest.json ../render/src/ak-winter-manifest.json
+          node -e "const m=require('../render/src/ak-winter-manifest.json');const a=Object.values(m.frames).flatMap(Object.values);console.log('Pose frames:',Object.keys(m.frames).length,'arm intersections:',a.reduce((s,x)=>s+x.armHits,0),'max leg error:',Math.max(...a.map(x=>x.legError)))"
+      - name: Render and validate native silent video
+        env:
+          WINTER_CHUNK: 122
+          WINTER_CONCURRENCY: 2
+        run: |
+          set -e
+          cd winter-pipes/render
+          node tools/winter-render-native.mjs "$START" "$END"
+          cd out/winterNative2K
+          printf "file '%s'\n" part_*.mp4 > concat.txt
+          NAME=$(printf 'winter_%04d_%04d.mp4' "$START" "$END")
+          ffmpeg -v error -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart "$NAME"
+          ffprobe -v error -show_entries stream=width,height,avg_frame_rate,nb_frames -show_entries format=duration,size "$NAME"
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$NAME")
+          test "$ACTUAL" -eq "$(( END - START + 1 ))"
+          ffmpeg -v error -i "$NAME" -f null -
+          sha256sum "$NAME" > "$NAME.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winter-native-2k-shard-${{ matrix.shard }}
+          path: |
+            winter-pipes/render/out/winterNative2K/winter_*.mp4
+            winter-pipes/render/out/winterNative2K/winter_*.sha256
+          compression-level: 0
+          retention-days: 3

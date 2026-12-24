@@ -1,0 +1,171 @@
+{
+  "opening": {
+    "face": [
+      "#d3d3dd",
+      "#c9cedb",
+      "#c5c6d6"
+    ],
+    "shirt": [
+      "#eacf9f",
+      "#d1a281",
+      "#a7723a"
+    ],
+    "frames": 63
+  },
+  "recognize_tree": {
+    "face": [
+      "#b9bbd2",
+      "#b4b8cf",
+      "#aeb2cf"
+    ],
+    "shirt": [
+      "#bfa696",
+      "#af755a",
+      "#97624b"
+    ],
+    "frames": 219
+  },
+  "run_under_tree": {
+    "face": [
+      "#6d86df",
+      "#738be2",
+      "#798cde"
+    ],
+    "shirt": [
+      "#61413f",
+      "#5a3d39",
+      "#543734"
+    ],
+    "frames": 90
+  },
+  "sap_contact": {
+    "face": [
+      "#94a8f6",
+      "#91a6f6",
+      "#93a8f6"
+    ],
+    "shirt": [
+      "#7a4723",
+      "#75451f",
+      "#64391d"
+    ],
+    "frames": 35
+  },
+  "painful_rain": {
+    "face": [
+      "#849aef",
+      "#8197ef",
+      "#7d95ec"
+    ],
+    "shirt": [
+      "#714838",
+      "#6b432d",
+      "#623f29"
+    ],
+    "frames": 43
+  },
+  "next_morning": {
+    "face": [
+      "#fff8ed",
+      "#fffcf1",
+      "#fffcf6"
+    ],
+    "shirt": [
+      "#ffdaa5",
+      "#faa96e",
+      "#b0783c"
+    ],
+    "frames": 108
+  },
+  "bite_reaction": {
+    "face": [
+      "#d2d5df",
+      "#cfd4df",
+      "#cdcdde"
+    ],
+    "shirt": [
+      "#ddba8d",
+      "#d17c3a",
+      "#ae6530"
+    ],
+    "frames": 104
+  },
+  "leaf_mistake": {
+    "face": [
+      "#e0dfe6",
+      "#dddde5",
+      "#d5d5e1"
+    ],
+    "shirt": [
+      "#e6b293",
+      "#d68439",
+      "#b06c2b"
+    ],
+    "frames": 180
+  },
+  "water_relief": {
+    "face": [
+      "#fef6f5",
+      "#f9f4f3",
+      "#f6eff1"
+    ],
+    "shirt": [
+      "#ffc39e",
+      "#ef8c30",
+      "#c8721e"
+    ],
+    "frames": 42
+  },
+  "campfire": {
+    "face": [
+      "#6982ea",
+      "#6b84ea",
+      "#7087ea"
+    ],
+    "shirt": [
+      "#855240",
+      "#794d2d",
+      "#6b4024"
+    ],
+    "frames": 231
+  },
+  "eye_irritation": {
+    "face": [
+      "#b58286",
+      "#b89ea2",
+      "#bf9383"
+    ],
+    "shirt": [
+      "#f6874b",
+      "#e3670a",
+      "#ca5108"
+    ],
+    "frames": 31
+  },
+  "thermal_lungs": {
+    "face": [
+      "#9a9ace",
+      "#a9b5ec",
+      "#b1b8ea"
+    ],
+    "shirt": [
+      "#ffe170",
+      "#ffc04f",
+      "#cd3628"
+    ],
+    "frames": 80
+  },
+  "safe_sand": {
+    "face": [
+      "#fdf7f4",
+      "#faf7f5",
+      "#faeff6"
+    ],
+    "shirt": [
+      "#f7d299",
+      "#e28e3d",
+      "#6e3f1e"
+    ],
+    "frames": 81
+  }
+}

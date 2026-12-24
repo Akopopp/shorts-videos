@@ -1,0 +1,73 @@
+{
+  "id": "beach-master-v9",
+  "version": "9.0.0",
+  "units": "rig local units; Y up, Z forward",
+  "head": {
+    "width": 174,
+    "height": 166,
+    "neckToCenter": 79,
+    "outer": "M-85 -8 C-88 -45 -57 -77 -22 -84 C12 -89 54 -75 75 -49 C92 -20 92 21 74 48 C56 77 18 88 -17 84 C-42 81 -66 60 -78 36 Q-90 15 -85 -8Z",
+    "inner": "M-81 -8 C-84 -43 -55 -73 -20 -81 C8 -86 49 -73 69 -48 C84 -18 81 17 66 42 C46 68 12 81 -20 76 C-43 73 -65 57 -75 34 Q-86 13 -81 -8Z"
+  },
+  "torso": {
+    "length": 166,
+    "width": 116,
+    "depth": 96,
+    "shoulderY": 147,
+    "shoulderX": 55,
+    "hipX": 15,
+    "shortsHeight": 30,
+    "hipY": -9
+  },
+  "limbs": {
+    "upperArm": 78,
+    "forearm": 79,
+    "thigh": 84,
+    "shin": 84,
+    "armWidth": 8.0,
+    "legWidth": 7.0,
+    "handRadius": 4.4,
+    "ankleToSole": 6
+  },
+  "palette": {
+    "ink": "#302d3c",
+    "dayFace": [
+      "#e7e5ea",
+      "#cbcadb",
+      "#b1b4ce"
+    ],
+    "nightFace": [
+      "#b0bdf6",
+      "#96a6e9",
+      "#768dd2"
+    ],
+    "sunsetFace": [
+      "#fff9e9",
+      "#f8e4c9",
+      "#e2bab0"
+    ],
+    "shirt": [
+      "#f4a44b",
+      "#e38835",
+      "#a45b34"
+    ],
+    "nightShirt": [
+      "#9a826c",
+      "#a3714b",
+      "#58435c"
+    ],
+    "shorts": [
+      "#214c81",
+      "#315f94",
+      "#14273f"
+    ]
+  },
+  "invariants": {
+    "noShotBodyScale": true,
+    "noShotHeadScale": true,
+    "noShotBoneLengthOverride": true,
+    "expressionChangesGeometry": "bounded head/torso shell elasticity; fixed anatomical hip and rigid limb lengths",
+    "projectionMayForeshorten": true,
+    "boundedSoftBody": true
+  }
+}
