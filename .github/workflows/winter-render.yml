@@ -56,11 +56,12 @@ jobs:
           NAME=$(printf 'winter_%04d_%04d.mp4' "$START" "$END")
           ffmpeg -v error -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart "$NAME"
           ffprobe -v error -show_entries stream=width,height,avg_frame_rate,nb_frames -show_entries format=duration,size "$NAME"
-          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$NAME")
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of json "$NAME" | python3 -c 'import json,sys; print(int(json.load(sys.stdin)["streams"][0]["nb_frames"]))')
           test "$ACTUAL" -eq "$(( END - START + 1 ))"
           ffmpeg -v error -i "$NAME" -f null -
           sha256sum "$NAME" > "$NAME.sha256"
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
         with:
           name: winter-native-2k-shard-${{ matrix.shard }}
           path: |
